@@ -50,6 +50,8 @@ static xa_part_t xa[GM_NCH] GM_POOL;
 static uint8_t xa_held[GM_NCH][XA_STACK], xa_nheld[GM_NCH];    /* keys let go while the sustain pedal holds */
 static float xa_buf[GM_CHUNK];
 static inline int prog_xa(int p) { return (p & 127) >= XA_BASE; }
+/* an LA patch: programs 1..96 (la_patches.h holds only those); anything else falls back to the first */
+static inline const la_patch_t *la_patch(int p) { p &= 127; return &LA_PATCH[p < LA_NPATCH ? p : 0]; }
 static inline int is_xa(int c) { return c != GM_DRUM_CH && prog_xa(ch[c].prog); }
 
 static void chan_reset_ctl(chan_t *c)
@@ -346,11 +348,15 @@ void gm_reset(void)
     gm_panic();
 }
 
-const char *gm_prog_name(int p) { p &= 127; return prog_xa(p) ? XA_NAME[p - XA_BASE] : LA_NAME[p]; }
-const char *gm_family_name(int p) { p &= 127; return prog_xa(p) ? XA_FAMILY[(p - XA_BASE) >> 3] : LA_FAMILY[p >> 3]; }
+const char *gm_prog_name(int p) { p &= 127; return prog_xa(p) ? XA_NAME[p - XA_BASE] : LA_NAME[p < LA_NPATCH ? p : 0]; }
+const char *gm_family_name(int p)
+{
+    p &= 127;
+    return prog_xa(p) ? XA_FAMILY[(p - XA_BASE) >> 3] : LA_FAMILY[p < LA_NPATCH ? p >> 3 : 0];
+}
 int gm_prog_struct(int p, int *upper, int *lower)
 {
-    const la_patch_t *pa = &LA_PATCH[p & 127];
+    const la_patch_t *pa = la_patch(p);
     if (prog_xa(p)) {                           /* an analog patch: no LA structure to draw */
         *upper = *lower = 0;
         return LA_WHOLE;
@@ -420,7 +426,7 @@ int gm_env_now(int c, int *seg, float *frac, float *lvl, int *tone, int *part)
 
 void gm_env_shape(int prog, int tone, int part, uint8_t t[5], uint8_t l[6])
 {
-    const la_patch_t *pa = &LA_PATCH[prog & 127];
+    const la_patch_t *pa = la_patch(prog);
     const la_env_t *d = &(tone ? &pa->lo : &pa->up)->p[part & 1].tva;
     int i;
     if (prog_xa(prog)) {                        /* an analog patch: A, D, then sustain, R; on the LA time scale */
@@ -570,7 +576,7 @@ static void voice_release(voice_t *v)
 static void note_on(int c, int note, int vel)
 {
     const chan_t *cp = &ch[c];
-    const la_patch_t *pa = &LA_PATCH[cp->prog & 127];
+    const la_patch_t *pa = la_patch(cp->prog);
     float lvl = (float)pa->level * 0.01f, spread = (float)pa->spread * 0.01f, cents = (float)pa->detune * 0.01f;
     if (note > GM_NOTE_MAX)                     /* above C9: ignored */
         return;
@@ -948,22 +954,23 @@ static void part_source(voice_t *v, part_t *s, const la_partial_t *p, float semi
         if (p->src == LA_WAVE) {
             int m = 0;
             const int8_t *w;
-            float fm = f * (1.0f / LA_WT_F0);
+            float fm = f * (1.0f / LA_WT_F0), len;
             while (m < LA_WT_NMIP - 1 && fm > 1.0f) {   /* the copy band-limited for this pitch */
                 fm *= 0.5f;
                 m++;
             }
-            w = LA_WT[p->idx < LA_NWT ? p->idx : 0][m];
+            w = LA_WT_DATA + LA_WT_OFF[p->idx < LA_NWT ? p->idx : 0][m];
+            len = (float)LA_WT_MLEN[m];                 /* its points (fewer for the higher copies) */
             if (eco)
                 for (j = 0; j < n; j++) {
-                    out[j] = (float)LA_ULAW[(uint8_t)w[(uint32_t)(ph * (float)LA_WT_LEN)]] * (1.0f / 32768.0f);
+                    out[j] = (float)LA_ULAW[(uint8_t)w[(uint32_t)(ph * len)]] * (1.0f / 32768.0f);
                     ph += inc;
                     if (ph >= 1.0f)
                         ph -= 1.0f;
                 }
             else
                 for (j = 0; j < n; j++) {
-                    float x = ph * (float)LA_WT_LEN, a, b;
+                    float x = ph * len, a, b;
                     uint32_t i = (uint32_t)x;
                     x -= (float)i;
                     a = (float)LA_ULAW[(uint8_t)w[i]];
