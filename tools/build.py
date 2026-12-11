@@ -6,7 +6,7 @@
   tools/build.py [--release X.Y[-suffix]]
 
 Outputs in build/: fm1gm.bin (app), loader/ota.bin (update loader, Felucca's, unchanged),
-fm1la.fwsc (package). See BUILDING.md for the toolchain and the SDK.
+fm1xa.fwsc (package). See BUILDING.md for the toolchain and the SDK.
 
 The JieLi toolchain is Linux x86-64 only. JIELI_TOOLCHAIN points at it; on
 macOS (or with JIELI_DOCKER=1) each tool runs in a linux/amd64 container.
@@ -51,7 +51,7 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_750"                # package identity (FM1-LA); release builds are FM-1_75XXYY (see main)
+PRODUCT = "FM-1_760"                # package identity (FM1-XA); release builds are FM-1_76XXYY (see main)
 REV = None                          # the boot screen's revision number (revision())
 VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/ui.c)
 
@@ -361,10 +361,10 @@ def mmio_check():
 def main():
     global PRODUCT, VERSION, REV
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y[.Z]", help="release build: identity FM-1_75XXYY, version string X.Y[.Z]")
+    ap.add_argument("--release", metavar="X.Y[.Z]", help="release build: identity FM-1_76XXYY, version string X.Y[.Z]")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
-    name = "fm1la.fwsc"
+    name = "fm1xa.fwsc"
     if a.release:
         # identity FM-1_6 + major, minor, patch as two digits each (0.1 -> FM-1_6000100): FM-1 is the
         # model the update tools match on; the number is ours (X0X is FM-1_9..., OMNI FM-1_8...). Digits only after the
@@ -372,9 +372,9 @@ def main():
         m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]+)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
-        PRODUCT = "FM-1_75%02d%02d" % (int(m[1]), int(m[2]))   # FM1-LA: 75 + major, minor
+        PRODUCT = "FM-1_76%02d%02d" % (int(m[1]), int(m[2]))   # FM1-XA: 76 + major, minor
         VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
-        name = f"fm1la-{a.release}.fwsc"
+        name = f"fm1xa-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
     for rel, sha in SDK_SHA256.items():          # fail early without the SDK
         if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:

@@ -23,6 +23,11 @@ SR = 32000
 WT_LEN = 512
 WT_NMIP = 8
 WT_F0 = 55.0           # mip k plays fundamentals up to WT_F0 * 2^k Hz (the last one: everything above)
+# FM1-XA: the points kept of each copy. A copy for higher notes has fewer harmonics, so it is stored as every
+# 2nd point (256) of the 512: still >= 2.8 points per cycle of its top harmonic, and the read's linear
+# interpolation keeps its images of the strong low harmonics below -48 dB. The points kept are exactly the
+# 512-point table's (a decimation, nothing recomputed); about 1.5 KB less a wave.
+WT_MLEN = [512, 512, 512, 256, 256, 256, 256, 256]
 OUT_SR = 44100.0
 TWO_PI = 2.0 * math.pi
 
@@ -404,6 +409,39 @@ WAVES = [
     ("Bright", lambda h: 1.0 / (h ** 0.6)),
 ]
 
+# FM1-XA: the digital section's waves, after the families a 2010s digital synth's PCM covers. All made here
+# by additive synthesis (harmonic amplitudes shaped by bodies, formants and strike positions), none copied.
+# Not in the firmware yet: they go in with the digital section. The budget: the analog build's image is
+# 509,352 B of the 581,564-byte app slot and each wave takes ~4 KB, so ten of them (XA_FIRMWARE_WAVES)
+# go in and the rest stay for the demo (tools/xa_waves_demo.py plays them all).
+def strike(h, pos):
+    """a string struck or plucked at 1/pos of its length: the harmonics at that node go quiet"""
+    return abs(math.sin(math.pi * h / pos))
+
+
+XA_WAVES = [
+    ("XA Strings", lambda h: (1.0 / h) * (0.6 + formant_gain(h * 196.0, [(450, 250, 0.8), (1300, 500, 0.6),
+                                                                       (3000, 900, 0.35)])) * (1.0 if h < 30 else 30.0 / h)),
+    ("XA Brass", lambda h: (1.0 / h ** 0.8) * (0.4 + formant_gain(h * 233.0, [(1150, 350, 1.0), (2600, 700, 0.4)]))
+     * (1.0 if h < 18 else (18.0 / h) ** 2)),
+    ("XA Choir Ee", lambda h: formant_gain(h * 165.0, [(300, 60, 1.0), (2250, 180, 0.45), (3000, 250, 0.3)])),
+    ("XA Choir Oh", lambda h: formant_gain(h * 165.0, [(450, 80, 1.0), (850, 100, 0.55), (2600, 250, 0.1)])),
+    ("XA Piano", lambda h: (1.0 / h ** 1.15) * (0.15 + strike(h, 7.3)) * (1.0 if h < 24 else (24.0 / h) ** 2)),
+    ("XA E.Piano", lambda h: {1: 1.0, 2: 0.32, 3: 0.08, 4: 0.05, 7: 0.12, 8: 0.06, 14: 0.03}.get(h, 0.0)),
+    ("XA Clav", lambda h: (1.0 / h ** 0.7) * strike(h, 8.5) * (1.0 if h < 40 else 40.0 / h)),
+    ("XA Harpsi", lambda h: (1.0 / h ** 0.55) * (0.1 + strike(h, 11.0)) * (1.0 if h < 50 else 50.0 / h)),
+    ("XA Flute", lambda h: {1: 1.0, 2: 0.22, 3: 0.12, 4: 0.03, 5: 0.02}.get(h, 0.0)),
+    ("XA Oboe", lambda h: (1.0 / h) * (0.2 + formant_gain(h * 330.0, [(1100, 300, 1.4), (2900, 600, 0.6)]))),
+    ("XA Finger Bass", lambda h: {1: 1.0, 2: 0.55, 3: 0.3, 4: 0.16, 5: 0.08, 6: 0.05, 7: 0.03}.get(h, 0.0)),
+    ("XA Tubular", lambda h: {1: 0.5, 2: 1.0, 3: 0.15, 5: 0.6, 8: 0.35, 11: 0.2, 13: 0.15, 17: 0.08}.get(h, 0.0)),
+    ("XA Wire", lambda h: (1.0 / math.sqrt(h)) if h in (1, 3, 7, 12, 19, 23, 29, 31, 37) else 0.0),
+    ("XA Mellow", lambda h: {1: 1.0, 2: 0.45, 3: 0.3, 4: 0.12, 6: 0.06}.get(h, 0.0)),
+    ("XA Pulse 12", lambda h: abs(math.sin(math.pi * h * 0.125)) / h),
+    ("XA Formant Saw", lambda h: (1.0 / h) * (0.3 + 2.5 * formant_gain(h * 110.0, [(1800, 250, 1.0)]))),
+]
+XA_FIRMWARE_WAVES = ["XA Strings", "XA Brass", "XA Choir Ee", "XA Piano", "XA E.Piano", "XA Wire",
+                     "XA Finger Bass", "XA Tubular", "XA Mellow", "XA Formant Saw"]
+
 
 def make_wave(fn):
     sintab = [math.sin(TWO_PI * i / WT_LEN) for i in range(WT_LEN)]
@@ -494,7 +532,9 @@ def main():
          f"#define LA_WT_LEN {WT_LEN}",
          f"#define LA_WT_NMIP {WT_NMIP}",
          f"#define LA_WT_F0 {WT_F0}f",
-         f"#define LA_NWT {len(waves)}", "",
+         f"#define LA_NWT {len(waves)}",
+         "/* the copy m of wave w: LA_WT_DATA + LA_WT_OFF[w][m], LA_WT_MLEN[m] points and the first again */",
+         "static const uint16_t LA_WT_MLEN[LA_WT_NMIP] = {" + ", ".join(map(str, WT_MLEN)) + "};", "",
          "typedef struct { uint32_t off, len, ls, le; uint8_t root; } la_smp_t;   /* le 0: a one-shot */", ""]
     w.append("static const la_smp_t LA_SMP[LA_NSMP] = {")
     for off, n, ls, le, root, name in smp:
@@ -513,17 +553,27 @@ def main():
     for i in range(0, len(data), 20):
         w.append("    " + ",".join(str(v) for v in data[i:i + 20]) + ",")
     w.append("};")
-    w.append("static const int8_t LA_WT[LA_NWT][LA_WT_NMIP][LA_WT_LEN + 1] = {   /* mu-law, as LA_PCM */")
+    wt, offs = [], []
     for name, mips in zip([n for n, _ in WAVES], waves):
-        w.append(f"  {{ /* {name} */")
-        for m in mips:
-            v = [mu_enc(a) for a in m] + [mu_enc(m[0])]      # the first point again at the end: no wrap in the read
-            w.append("    {" + ",".join(str(a) for a in v) + "},")
-        w.append("  },")
+        o = []
+        for k, m in enumerate(mips):
+            step = WT_LEN // WT_MLEN[k]
+            d = m[::step]                                   # every step-th point of the 512
+            o.append(len(wt))
+            wt.extend([mu_enc(a) for a in d] + [mu_enc(d[0])])   # the first point again: no wrap in the read
+        offs.append(o)
+    assert len(wt) < 65536
+    w.append("static const uint16_t LA_WT_OFF[LA_NWT][LA_WT_NMIP] = {")
+    for name, o in zip([n for n, _ in WAVES], offs):
+        w.append("    {" + ", ".join(map(str, o)) + f"}},   /* {name} */")
+    w.append("};")
+    w.append(f"static const int8_t LA_WT_DATA[{len(wt)}] = {{   /* mu-law, as LA_PCM */")
+    for i in range(0, len(wt), 24):
+        w.append("    " + ",".join(str(a) for a in wt[i:i + 24]) + ",")
     w.append("};")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(w) + "\n")
-    tot = 512 + len(data) + len(waves) * WT_NMIP * (WT_LEN + 1)
+    tot = 512 + len(data) + len(wt) + 2 * len(waves) * WT_NMIP
     print(f"gen_la_pcm: {len(smp)} samples ({len(data)} points), {len(waves)} waves, {tot} bytes -> {out}")
 
 
