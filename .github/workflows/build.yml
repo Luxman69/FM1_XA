@@ -43,8 +43,8 @@ jobs:
         run: sh tests/run_tests.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: fm1la-${{ github.sha }}
+          name: fm1xa-${{ github.sha }}
           path: |
-            build/fm1la.fwsc
+            build/fm1xa.fwsc
             build/fm1gm.bin
             build/scenarios
