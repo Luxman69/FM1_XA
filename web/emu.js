@@ -11,7 +11,7 @@ const RATE = 44100, AHEAD = 3072;              // frames queued ahead of the spe
 const TAP = 40;                                // ms: the shortest press the device sees
 
 // ------------------------------------------------------------ the flash ---
-const DB = "fm1la-emulator", STORE = "flash";
+const DB = "fm1xa-emulator", STORE = "flash";
 function idb(mode, fn) {
     return new Promise((res, rej) => {
         let req;

@@ -157,7 +157,7 @@ export async function findDevice(access) {
 }
 
 // the emulator in another tab of this site (app.js answers on this channel)
-export const CHANNEL = "fm1la-link";
+export const CHANNEL = "fm1xa-link";
 export class ChannelTransport {
     constructor() {
         this.bc = new BroadcastChannel(CHANNEL);

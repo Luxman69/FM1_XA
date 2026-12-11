@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FM1-LA Emulator</title>
+<title>FM1-XA Emulator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="The FM1-LA firmware (an LA synthesizer in the manner of the late-80s classics) running in the browser, and an installer for the M-VAVE FM-1 over USB-MIDI.">
+<meta name="description" content="The FM1-XA firmware (an analog / digital crossover synthesizer) running in the browser, and an installer for the M-VAVE FM-1 over USB-MIDI.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: the page is a bench. The FM-1 sits on it at full width and scales to fit; the notes on
@@ -183,10 +183,10 @@ footer a, .panel a { color: inherit; }
 <body>
 <div class="wrap">
   <section class="alert" role="note" aria-label="Notice">
-    <p><strong>Notice</strong>FM1-LA is new and has not yet been tried on a real FM-1. Its device build comes from the same platform code as FM1-GM (which runs on the FM-1), but until it has been, install it only if you know the recovery steps below, and keep M-VAVE's stock firmware at hand.</p>
+    <p><strong>Notice</strong>FM1-XA is new and has not yet been tried on a real FM-1. Its device build comes from the same platform code as FM1-GM (which runs on the FM-1), but until it has been, install it only if you know the recovery steps below, and keep M-VAVE's stock firmware at hand.</p>
   </section>
   <header>
-    <h1>FM1-LA<small>emulator &amp; installer</small></h1>
+    <h1>FM1-XA<small>emulator &amp; installer</small></h1>
     <div class="status" id="status"><span>firmware <b id="st-fw">loading</b></span><span>sound <b id="st-audio">off</b></span><span>flash <b id="st-flash">new</b></span><a href="editor.html" style="font-family:var(--f-body);font-size:15px;color:var(--ink)">Song editor</a></div>
   </header>
 
@@ -237,7 +237,7 @@ footer a, .panel a { color: inherit; }
         <tr><td>PLAY</td><td><kbd>Space</kbd></td></tr>
         <tr><td>Hold</td><td>Hold a button with the mouse as long as the manual says: SEL twice for a new song, ARP for 1 s to erase a track</td></tr>
       </table>
-      <p class="muted">The panel is laid out like the FM-1's. The controls are FM1-GM&#39;s: its manual is in the <a href="https://github.com/jartificer/fm1-gm#using-it">FM1-GM README</a>; a program change picks one of FM1-LA&#39;s 128 patches.</p>
+      <p class="muted">The panel is laid out like the FM-1's. The controls are FM1-GM&#39;s: its manual is in the <a href="https://github.com/jartificer/fm1-gm#using-it">FM1-GM README</a>; a program change picks one of FM1-XA&#39;s 128 patches (97..128: the analog parts).</p>
       <p class="muted">The <a href="editor.html" target="_blank">song editor</a> edits songs in this browser and on an FM-1 over USB. Keep this page open and it reaches this emulator's songs too.</p>
     </section>
 
@@ -262,7 +262,7 @@ footer a, .panel a { color: inherit; }
     </section>
   </div>
 
-  <footer>FM1-LA is free software under the GPL-3.0, provided as is with no warranty. Every sound is synthesized by the firmware itself (no samples from any instrument). Built on FM1-GM, Felucca, X0X and FoMni. Not affiliated with Roland or M-VAVE. <span id="build"></span></footer>
+  <footer>FM1-XA, by Luxman, powered by Claude, is free software under the GPL-3.0, provided as is with no warranty. Every sound is synthesized by the firmware itself (no samples from any instrument). Built on FM1-LA, FM1-GM, Felucca, X0X and FoMni. Not affiliated with Roland or M-VAVE. <span id="build"></span></footer>
 </div>
 <script type="module" src="app.js"></script>
 </body>

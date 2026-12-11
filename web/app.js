@@ -181,7 +181,7 @@ async function boot() {
 // the song editor (editor.html) in another tab reaches the emulator's USB port over this channel
 function bridge() {
     if (!("BroadcastChannel" in window)) return;
-    const bc = new BroadcastChannel("fm1la-link");
+    const bc = new BroadcastChannel("fm1xa-link");
     bc.onmessage = e => {
         if (e.data && e.data.from === "editor" && e.data.sx instanceof Uint8Array) emu.sysex(e.data.sx);
     };
@@ -303,13 +303,13 @@ async function usePackage(bytes, name, count = null) {
     ready();
 }
 
-// The package is the newest GitHub release's fm1la.fwsc, so that the release's download count counts
+// The package is the newest GitHub release's fm1xa.fwsc, so that the release's download count counts
 // installs. GitHub's release downloads send no CORS headers, so the page cannot read them: it reads the
 // same file from the release's tag on raw.githubusercontent.com (which does), checks it against the
 // asset's SHA-256, and after an install fetches the asset once, unread (no-cors), which GitHub counts.
 // Without GitHub (offline, or its 60 an hour API limit) it uses the copy bundled with the page.
 // FM1-LA: no GitHub release to follow (yet): REPO empty, the bundled copy only (or a file chosen below).
-const REPO = "", ASSET = "fm1la.fwsc";
+const REPO = "", ASSET = "fm1xa.fwsc";
 async function latestRelease() {
     if (!REPO) throw new Error("no release repository set");
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);

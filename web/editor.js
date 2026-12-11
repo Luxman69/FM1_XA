@@ -14,7 +14,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let song = S.newSong(), name = "untitled", sel = 0;   // sel: the track in the roll
 let picked = new Set();                                // the selected notes (objects of song.tracks[sel])
 const undos = [], redos = [];
-const DRAFT = "fm1la-editor-draft";
+const DRAFT = "fm1xa-editor-draft";
 
 const snapshot = () => JSON.stringify({song, name});
 function restore(s) {
@@ -653,7 +653,7 @@ const slotName = i => i === MEMORY ? "the song in memory" : `slot ${i + 1}`;
 
 $("dev-open").addEventListener("click", () => guarded(async () => {
     const i = slotSel, bytes = await link.read(i, prog);
-    load(S.parseSong(bytes), i === MEMORY ? "fm1la-memory" : `fm1la-slot-${String(i + 1).padStart(2, "0")}`);
+    load(S.parseSong(bytes), i === MEMORY ? "fm1xa-memory" : `fm1xa-slot-${String(i + 1).padStart(2, "0")}`);
     status(`Opened ${slotName(i)} from the FM-1 (Undo brings back what was here).`, "ok");
 }));
 $("dev-write").addEventListener("click", () => {
