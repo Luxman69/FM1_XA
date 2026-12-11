@@ -1,6 +1,6 @@
 # FM1-LA: dal sorgente alla tua FM-1
 
-Il file da installare (`fm1la.fwsc`) si compila con il toolchain JieLi, e questo lo scarica da sé solo GitHub. La GitHub Action del progetto lo fa da sola e gratis.
+Il file da installare (`fm1xa.fwsc`) si compila con il toolchain JieLi, e questo lo scarica da sé solo GitHub. La GitHub Action del progetto lo fa da sola e gratis.
 
 ## 1. Fare il pacchetto con GitHub
 
@@ -15,7 +15,7 @@ Il file da installare (`fm1la.fwsc`) si compila con il toolchain JieLi, e questo
    ```
    Se preferisci il sito: "Add file → Upload files". Ricordati della cartella nascosta `.github`, perché senza quella la build non parte.
 3. Apri la scheda **Actions** del repository. La build "build" parte da sola, impiega circa 5-10 minuti e fa girare tutti i test.
-4. Quando compare la spunta verde, apri la build. In fondo alla pagina, sotto **Artifacts**, scarica lo zip `fm1la-…`: al suo interno trovi `fm1la.fwsc`.
+4. Quando compare la spunta verde, apri la build. In fondo alla pagina, sotto **Artifacts**, scarica lo zip `fm1xa-…`: al suo interno trovi `fm1xa.fwsc`.
 
 Se la build si ferma con una X rossa, mandami il log dello step che non è andato e lo sistemiamo.
 
@@ -27,8 +27,8 @@ Se la build si ferma con una X rossa, mandami il log dello step che non è andat
 
 ## 3. Installare
 
-- **Dal browser** (Chrome o Edge): apri `web/index.html` tramite un piccolo server (`cd web && python3 -m http.server`, poi vai su http://localhost:8000). Nella sezione installer scegli `fm1la.fwsc` con "Another package", collega la FM-1 via USB e premi Install.
-- **Da terminale**: `python3 tools/fm1_install.py fm1la.fwsc` (con `--info` vedi la FM-1 senza scrivere niente).
+- **Dal browser** (Chrome o Edge): apri `web/index.html` tramite un piccolo server (`cd web && python3 -m http.server`, poi vai su http://localhost:8000). Nella sezione installer scegli `fm1xa.fwsc` con "Another package", collega la FM-1 via USB e premi Install.
+- **Da terminale**: `python3 tools/fm1_install.py fm1xa.fwsc` (con `--info` vedi la FM-1 senza scrivere niente).
 
 ## 4. Usarlo
 

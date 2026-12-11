@@ -20,7 +20,7 @@ I programmi **97..128** sono 32 patch analogiche (`firmware/src/dsp/xa_analog.h`
 | XA Sync (113-120) | Sync Lead, Sync Sweep, Sync Stab, Ring Bell, Ring Lead, X-Mod Growl, X-Mod Metal, Sync Scream |
 | XA Mono (121-128) | Mono Brass, Mono Pluck, Mono Perc, Slow Filter, Noise Tone, Analog Kick, Zap FX, Drone |
 
-I programmi 1..96 restano, per ora, le patch LA polifoniche: faranno da sezione digitale finché non arriva quella nuova. Nome a schermo, grafica e file d'installazione sono ancora quelli di LA50: si cambiano alla fine.
+I programmi 1..96 restano, per ora, le patch LA polifoniche: faranno da sezione digitale finché non arriva quella nuova. A schermo si chiama **XA**, con una schermata d'avvio animata (la X analogica e la A digitale che si incrociano, "by Luxman", "Powered by Claude"). Il file da installare è `fm1xa.fwsc`, l'identità del pacchetto `FM-1_760`.
 
 ---
 
@@ -70,13 +70,13 @@ Tutte le patch e i loro nomi sono originali. I livelli sono bilanciati in automa
 
 **Test e simulatore (qualsiasi computer, C e Python 3 con Pillow):** `tests/run_tests.sh`
 
-**Pacchetto per la FM-1 (`build/fm1la.fwsc`)** con il toolchain JieLi e l'SDK AC79, come in [BUILDING.md](BUILDING.md). Il modo più semplice: carica questa cartella in un tuo repository GitHub. La GitHub Action (`.github/workflows/build.yml`) scarica toolchain e SDK, compila, fa girare i test e pubblica `fm1la.fwsc` come artifact della build.
+**Pacchetto per la FM-1 (`build/fm1xa.fwsc`)** con il toolchain JieLi e l'SDK AC79, come in [BUILDING.md](BUILDING.md). Il modo più semplice: carica questa cartella in un tuo repository GitHub. La GitHub Action (`.github/workflows/build.yml`) scarica toolchain e SDK, compila, fa girare i test e pubblica `fm1xa.fwsc` come artifact della build.
 
-Identità del pacchetto: `FM-1_750` (release: `FM-1_75XXYY`).
+Identità del pacchetto: `FM-1_760` (release: `FM-1_76XXYY`).
 
 ## Installare
 
-Come per FM1-GM: dalla pagina `web/index.html` (servita via http, con Chrome o Edge e WebMIDI) oppure con `python3 tools/fm1_install.py build/fm1la.fwsc`. Prima di installare tieni a portata di mano il firmware originale M-VAVE e leggi la procedura di recupero di FM1-GM (tenendo premuti OCT- e OCT+ per 5 secondi si entra in modalità update).
+Come per FM1-GM: dalla pagina `web/index.html` (servita via http, con Chrome o Edge e WebMIDI) oppure con `python3 tools/fm1_install.py build/fm1xa.fwsc`. Prima di installare tieni a portata di mano il firmware originale M-VAVE e leggi la procedura di recupero di FM1-GM (tenendo premuti OCT- e OCT+ per 5 secondi si entra in modalità update).
 
 **Stato:** il motore e l'intera app passano tutti i test sul simulatore, ma FM1-LA **non è ancora stato provato su una FM-1 reale**.
 

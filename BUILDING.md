@@ -26,8 +26,8 @@ Needs Linux x86-64, or Docker on macOS (each tool then runs in a linux/amd64 con
    ```
 3. Build:
    ```
-   ./build.sh                    # build/fm1la.fwsc, identity FM-1_600
-   ./build.sh --release 0.1      # build/fm1la-0.1.fwsc, identity FM-1_6000100
+   ./build.sh                    # build/fm1xa.fwsc, identity FM-1_600
+   ./build.sh --release 0.1      # build/fm1xa-0.1.fwsc, identity FM-1_6000100
    ```
 
 Every package carries a revision number, shown on the boot screen ("REV 47"): the number of commits in `git rev-list --count HEAD`, so each new commit builds a higher one, with a "+" when `firmware/`, `assets/` or `tools/` has uncommitted changes. It needs the full git history (a shallow clone builds without a number).
@@ -41,7 +41,7 @@ GitHub Actions (`.github/workflows/build.yml`) does all of this on every push an
 `web/` is a static site: `index.html`, `app.js` (the panel and the page), `emu.js` (runs the emulator), `worklet.js` (its audio out), `fm1ota.js` (the installer, a port of `tools/fm1_install.py`), the song editor (`editor.html`, `editor.js`, with `fm1song.js` for the song format and MIDI export and `fm1link.js` for the songs over SysEx, `synth.js` for the preview, which plays the song through `fm1gm.wasm`, which reaches the emulator in another tab over a BroadcastChannel), and two built files kept in the repository so the site needs no build step to serve:
 
 - `web/fm1gm.wasm`: `sh host/build_web.sh`. Needs clang and wasm-ld (LLVM 13 or later, `--target=wasm32`); no Emscripten and no libc.
-- `web/fm1la.fwsc`: the device package, copied from `build/fm1la.fwsc` after `./build.sh`. Update `web/build.txt` with the commit it was built from.
+- `web/fm1xa.fwsc`: the device package, copied from `build/fm1xa.fwsc` after `./build.sh`. Update `web/build.txt` with the commit it was built from.
 
 `tests/web_install_test.mjs` (Node 18 or later, run by `tests/run_tests.sh`) tests the installer against a simulated FM-1, and `tests/web_song_test.mjs` the editor's song format, MIDI export and SysEx protocol against the firmware in `web/fm1gm.wasm`.
 
