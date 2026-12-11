@@ -2,7 +2,7 @@
 // web/fm1ota.js (the web page's installer) against a simulated FM-1, as tests/install_test.py tests
 // tools/fm1_install.py: identity on the handshake, then "device asks, host answers" reads of the
 // logical image. No browser, no hardware. Run from the repo root:  node tests/web_install_test.mjs
-// Also reads the page's package, web/fm1la.fwsc, when there is one.
+// Also reads the page's package, web/fm1xa.fwsc, when there is one.
 import {readFileSync, existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import * as I from "../web/fm1ota.js";
@@ -210,7 +210,7 @@ async function attempt(dev, pkg) {
     I.OFFICIAL["FM-1_016"] = createHash("sha256").update(v16Raw).digest("hex");   // stand-in for the real V16
     try {
         const v16 = await I.loadPackage(v16Raw);
-        const dev = new FakeFM1(v16.image, {identity: "FM-1_750", afterWrite: "FM-1_016"}), r = await attempt(dev, v16);
+        const dev = new FakeFM1(v16.image, {identity: "FM-1_760", afterWrite: "FM-1_016"}), r = await attempt(dev, v16);
         ok(r.code === 0 && dev.bad === 0, "FM1-GM -> stock V16, no force needed");
         const changed = v16Raw.slice();
         changed[changed.length - 1] ^= 1;
@@ -225,12 +225,12 @@ async function attempt(dev, pkg) {
     }
 }
 
-if (existsSync("web/fm1la.fwsc")) {
-    const pkg = await I.loadPackage(readFileSync("web/fm1la.fwsc"));
-    ok(pkg.product.startsWith("FM-1_75") && pkg.loader, `web/fm1la.fwsc: ${pkg.product}, with the Felucca loader`);
+if (existsSync("web/fm1xa.fwsc")) {
+    const pkg = await I.loadPackage(readFileSync("web/fm1xa.fwsc"));
+    ok(pkg.product.startsWith("FM-1_76") && pkg.loader, `web/fm1xa.fwsc: ${pkg.product}, with the Felucca loader`);
     const dev = new FakeFM1(pkg.image, {afterWrite: pkg.product}), r = await attempt(dev, pkg);
-    ok(r.code === 0 && dev.bad === 0, "web/fm1la.fwsc: installs on the simulated FM-1");
-} else console.log("web/fm1la.fwsc: skipped (not there)");
+    ok(r.code === 0 && dev.bad === 0, "web/fm1xa.fwsc: installs on the simulated FM-1");
+} else console.log("web/fm1xa.fwsc: skipped (not there)");
 
 console.log(failed ? `WEB INSTALL TESTS FAILED (${failed})` : "web install tests passed");
 process.exit(failed ? 1 : 0);

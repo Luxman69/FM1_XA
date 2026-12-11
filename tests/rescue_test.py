@@ -4,7 +4,7 @@
 flash checks, the boot area that is never written, which sectors are written, the final read.
 Run from the repo root:
   python3 tests/rescue_test.py
-It needs build/fm1la.fwsc (its flash image stands in for stock V15). With FM1_STOCK_DIR set to a folder
+It needs build/fm1xa.fwsc (its flash image stands in for stock V15). With FM1_STOCK_DIR set to a folder
 holding M-VAVE's official FM-1.fwsc files, it also runs the real V16 (and V15) through it."""
 import hashlib
 import os
@@ -112,9 +112,9 @@ def stock_cases(name, image, ours):
 
 TMP = Path(os.environ.get("TMPDIR", "/tmp")) / "fm1_rescue_test"
 TMP.mkdir(parents=True, exist_ok=True)
-pkg = ROOT / "build/fm1la.fwsc"
+pkg = ROOT / "build/fm1xa.fwsc"
 if not pkg.exists():
-    print("rescue tests: skipped (no build/fm1la.fwsc: run ./build.sh)")
+    print("rescue tests: skipped (no build/fm1xa.fwsc: run ./build.sh)")
     sys.exit(0)
 ours = R.package_flash_image(pkg.read_bytes())
 ok(len(ours) == 0x93000, "FM1-GM's flash image is [0, 0x93000)")

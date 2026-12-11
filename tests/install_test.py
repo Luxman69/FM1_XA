@@ -5,7 +5,7 @@
 The fake device (FoMni's, from its web installer's tests): identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
   python3 tests/install_test.py
-Also reads the built package, build/fm1la.fwsc, when there is one."""
+Also reads the built package, build/fm1xa.fwsc, when there is one."""
 import io
 import queue
 import shutil
@@ -322,7 +322,7 @@ def to_stock():
     v16 = pkgfile("FM-1.fwsc", v16_raw)
     I.OFFICIAL["FM-1_016"] = hashlib.sha256(v16_raw).hexdigest()            # stand-in for the real V16
     try:
-        dev = FakeFM1(I.logical_image(v16_raw), identity="FM-1_750", after_write="FM-1_016")
+        dev = FakeFM1(I.logical_image(v16_raw), identity="FM-1_760", after_write="FM-1_016")
         rc, out, err = cli([v16, "--yes"], dev)
         ok(rc == 0 and dev.bad == 0 and "done: the FM-1 runs FM-1_016" in out, "FM1-GM -> stock V16, no --force needed")
         changed = bytearray(v16_raw)
@@ -343,12 +343,12 @@ def to_stock():
 
 
 def built_package():
-    clean = ROOT / "build/fm1la.fwsc"
+    clean = ROOT / "build/fm1xa.fwsc"
     if not clean.exists():
-        print("built package: skipped (no build/fm1la.fwsc)")
+        print("built package: skipped (no build/fm1xa.fwsc)")
         return
     raw = clean.read_bytes()
-    ok(I.product_of(raw).startswith("FM-1_75"), f"{clean.name} identity {I.product_of(raw)} (FM-1_75...)")
+    ok(I.product_of(raw).startswith("FM-1_76"), f"{clean.name} identity {I.product_of(raw)} (FM-1_76...)")
     ok(len(I.logical_image(raw)) > 0, f"{clean.name} has a logical image")
     ok(I.LOADER_MARK in raw, f"{clean.name} carries the Felucca loader marker")
 

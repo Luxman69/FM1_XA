@@ -36,7 +36,7 @@ else
 fi
 run storage sh -c "$CC -O2 -Wall -Werror -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
 # the update path, against the firmware package (Felucca's tests; needs ./build.sh)
-if [ -f build/fm1la.fwsc ]; then
+if [ -f build/fm1xa.fwsc ]; then
     # FM1_STOCK_DIR: a folder with M-VAVE's official packages (FM-1.fwsc V15 / V16), to check the pins
     STOCK=""
     V16=""
@@ -46,16 +46,16 @@ if [ -f build/fm1la.fwsc ]; then
             if [ "$(sha256sum "$f" | cut -c1-16)" = d017fb65e70aca97 ]; then V16="$f"; fi
         done
     fi
-    run ota-entry sh -c "$CC -o $OUT/ota_test tests/ota_test.c && $OUT/ota_test build/fm1la.fwsc $STOCK"
+    run ota-entry sh -c "$CC -o $OUT/ota_test tests/ota_test.c && $OUT/ota_test build/fm1xa.fwsc $STOCK"
     if [ -z "${AC79_SDK:-}" ]; then
         echo "  skip update-loader (needs AC79_SDK, as the build)"
     else
     run update-loader sh -c "head -c 100000 build/fm1gm.bin > $OUT/old_app.bin && \
         python3 tools/fm1pkg_make.py $OUT/old_app.bin build/loader/ota.bin $OUT/old.fwsc >/dev/null && \
-        $CC -o $OUT/ldr_test tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc build/fm1la.fwsc $V16"
+        $CC -o $OUT/ldr_test tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc build/fm1xa.fwsc $V16"
     fi
 else
-    echo "  skip update-path tests (no build/fm1la.fwsc: run ./build.sh)"
+    echo "  skip update-path tests (no build/fm1xa.fwsc: run ./build.sh)"
 fi
 run installer python3 tests/install_test.py
 run rescue python3 tests/rescue_test.py
