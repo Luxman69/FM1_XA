@@ -63,8 +63,8 @@ typedef struct {
     uint16_t play, rec, drum;
 } theme_t;
 static const theme_t THEME[NTHEMES] = {
-    /* FM1-LA's default, after the late-80s LA synths: black, warm greys, an orange accent */
-    {"LA", RGB(6, 6, 6), RGB(30, 26, 23), RGB(62, 52, 44), RGB(146, 132, 120), RGB(242, 236, 226),
+    /* FM1-XA's default: black, warm greys, an orange accent (the analog side; the digital side is blue) */
+    {"XA", RGB(6, 6, 6), RGB(30, 26, 23), RGB(62, 52, 44), RGB(146, 132, 120), RGB(242, 236, 226),
      RGB(255, 122, 20), RGB(255, 176, 96), RGB(78, 40, 12), RGB(96, 214, 132), RGB(255, 60, 52), RGB(250, 212, 82)},
     {"DARK", RGB(16, 18, 24), RGB(30, 34, 44), RGB(50, 56, 70), RGB(112, 120, 136), RGB(228, 232, 240),
      RGB(255, 172, 64), RGB(64, 136, 255), RGB(30, 56, 104), RGB(84, 214, 124), RGB(244, 72, 72), RGB(214, 120, 255)},
@@ -1270,10 +1270,12 @@ static uint16_t mix565(uint16_t a, uint16_t b, uint32_t t)
     return (uint16_t)(r << 11 | g << 5 | bl);
 }
 
-/* LA50: the start screen, ms into its animation (SPLASH_MS and after: the finished screen). The name
- * is uncovered left to right while an accent line grows out from the middle under it; then the author's
- * line rises into place as it fades in, then the line about the synth. */
-#define SPLASH_MS 1100u
+/* XA: the start screen, ms into its animation (SPLASH_MS and after: the finished screen). The crossover:
+ * the X (analog, the accent) slides in from the left and the A (digital, blue) from the right; they meet
+ * with a flash, a waveform is drawn under them, a sine on the analog side turning into a stepped saw on
+ * the digital side; then the author's line rises into place, then the synth's line, then the credit. */
+#define SPLASH_MS 1900u
+#define XA_BLUE RGB(64, 150, 255)
 static uint32_t ramp(uint32_t ms, uint32_t t0, uint32_t t1)   /* 0..256 between t0 and t1, eased */
 {
     uint32_t x;
@@ -1285,30 +1287,56 @@ static uint32_t ramp(uint32_t ms, uint32_t t0, uint32_t t1)   /* 0..256 between 
     return 256u - (256u - x) * (256u - x) / 256u;     /* ease out */
 }
 
+static int32_t splash_wave(int32_t x, int32_t x0, int32_t w)  /* the waveform's height at x, -5..5 */
+{
+    int32_t t = (x - x0) * 2048 / w, ph = (x - x0) % 24;      /* t: 0..2048 across, a cycle every 24 px */
+    int32_t tri = ph < 12 ? ph * 10 / 12 - 5 : 5 - (ph - 12) * 10 / 12;   /* the analog side: a rounded triangle */
+    int32_t saw = (ph / 4) * 10 / 5 - 5;                  /* the digital side: a stepped saw */
+    if (t < 768)
+        return tri;
+    if (t > 1280)
+        return saw;
+    return (tri * (1280 - t) + saw * (t - 768)) / 512;    /* the crossover */
+}
+
 static void splash_draw(uint32_t ms, const char *rev)
 {
-    uint32_t a = ramp(ms, 0, 520), u = ramp(ms, 120, 640), b = ramp(ms, 380, 860), c = ramp(ms, 640, SPLASH_MS);
-    int32_t w = text_w(&FONT_XL, "LA50"), x0 = (240 - w) / 2, uw;
+    uint32_t a = ramp(ms, 0, 560), f = ramp(ms, 560, 820), u = ramp(ms, 380, 1060),
+             b = ramp(ms, 900, 1350), c = ramp(ms, 1150, 1650), d = ramp(ms, 1400, SPLASH_MS);
+    int32_t wx = text_w(&FONT_XL, "X"), wa = text_w(&FONT_XL, "A"), gap = 6, w = wx + gap + wa,
+            x0 = (240 - w) / 2, off = (int32_t)((256u - a) * 150u / 256u), i, wl;
+    uint16_t cx = K_ACC, ca = XA_BLUE;
     cv_begin(240, 140, K_BG);
-    cv_text(x0, 0, &FONT_XL, "LA50", K_ACC);
-    if (a < 256)                                      /* the wipe: what is not uncovered yet */
-        cv_rect(x0 + (int32_t)((uint32_t)(w + 8) * a / 256u) - 4, 0, 240, 66, K_BG);
-    uw = (int32_t)((uint32_t)w * u / 256u);
-    if (uw > 0)
-        cv_rect(120 - uw / 2, 64, uw, 2, K_ACC);
+    if (a >= 256 && f < 256) {                        /* the meeting: a flash to white, fading back */
+        uint32_t k = f < 64 ? f * 4 : (256u - f) * 4 / 3;
+        cx = mix565(K_ACC, K_TEXT, k > 256 ? 256 : k);
+        ca = mix565(XA_BLUE, K_TEXT, k > 256 ? 256 : k);
+    }
+    cv_text(x0 - off, 0, &FONT_XL, "X", cx);
+    cv_text(x0 + wx + gap + off, 0, &FONT_XL, "A", ca);
+    wl = (int32_t)(200u * u / 256u);                  /* the waveform, drawn left to right */
+    for (i = 0; i + 1 < wl; i++) {
+        int32_t x = 20 + i, y0 = 71 - splash_wave(x, 20, 200), y1 = 71 - splash_wave(x + 1, 20, 200);
+        uint16_t col = mix565(K_ACC, XA_BLUE, (uint32_t)(i * 256 / 200));
+        cv_line(x, y0, x + 1, y1, col);
+    }
     if (b) {
         int32_t bw = text_w(&FONT_T, "by Luxman");
-        cv_text((240 - bw) / 2, 74 + (int32_t)((256u - b) * 10u / 256u), &FONT_T, "by Luxman", mix565(K_BG, K_TEXT, b));
+        cv_text((240 - bw) / 2, 80 + (int32_t)((256u - b) * 10u / 256u), &FONT_T, "by Luxman", mix565(K_BG, K_TEXT, b));
     }
     if (c) {
-        int32_t sw = text_w(&FONT_S, "Linear Arithmetic Synth");
-        cv_text((240 - sw) / 2, 106, &FONT_S, "Linear Arithmetic Synth", mix565(K_BG, K_DIM, c));
-        if (rev && rev[0]) {
-            char b2[24];
-            cat(cat(b2, "REV "), rev);
-            sw = text_w(&FONT_S, b2);
-            cv_text((240 - sw) / 2, 124, &FONT_S, b2, mix565(K_BG, K_DIM, c));
-        }
+        int32_t sw = text_w(&FONT_S, "Analog / Digital Crossover Synth");
+        cv_text((240 - sw) / 2, 106, &FONT_S, "Analog / Digital Crossover Synth", mix565(K_BG, K_DIM, c));
+    }
+    if (d) {
+        char b2[48];
+        int32_t sw;
+        b2[0] = 0;
+        cat(b2, "Powered by Claude");
+        if (rev && rev[0])
+            cat(cat(b2 + str_len(b2), "   REV "), rev);
+        sw = text_w(&FONT_XS, b2);
+        cv_text((240 - sw) / 2, 124, &FONT_XS, b2, mix565(K_BG, K_DIM, d));
     }
     cv_blit(0, 50);
 }
@@ -1654,7 +1682,7 @@ static void draw_songs(void)
 static void draw_setup(void)
 {
     char b[40], *q;
-    cv_text(8, 4, &FONT_B, "LA50 " OM_VERSION, K_TEXT);
+    cv_text(8, 4, &FONT_B, "XA " OM_VERSION, K_TEXT);
     cv_text(8, 24, &FONT_XS, "LA synth + sequencer, 16 tracks", K_DIM);
     b[0] = 0;
     q = cat(b, "CPU ");
